@@ -14,6 +14,20 @@ Created by R. Heller · [☕ Support on Buy Me a Coffee](https://buymeacoffee.co
 
 ---
 
+## New in 1.0.3: big boards, edge wraps and split printing
+
+- **Easy mode:** a simpler layout for your first boards, with just the essentials, a "Start here" panel and a one-click example. **Full layout** brings everything back at any time.
+- **Light and dark colours:** the app now opens in a light theme; the ☾ / ☀ button at the top right switches to the original dark colours, and the choice is remembered.
+- **Double-sided (inlay strips):** a fourth double-sided design. One board with a channel on each face for every tape run, and taped strips that press in from outside. Tape can cross, and there are only two files to print.
+- **Big boards just work:** no 200 mm size limit, no crash when exporting large double-sided covers, STL files many times smaller, and every exported part is a clean, closed mesh that slicers don't need to repair.
+- **SMD parts on the bottom face:** flip an SMD part to put it on the bottom of a double-sided board.
+- **Edge wraps:** on a double-sided board one piece of tape can run off the top, round the board edge and onto the bottom. The board gets a groove and rounded corners there, so the copper sits just inside the edge and bends instead of creasing.
+- **Split for printing:** a board too big for your printer is cut into pieces that fit, with dovetail tabs that lock them together, and every Export saves a zip of numbered pieces.
+
+See the [changelog](#103) for details.
+
+---
+
 ## New in 1.0.2: cover designs
 
 The big one for this release: boards can now be printed with a **cover**, so the copper tape sits *below* the surface instead of on top of it. The tape is protected, the cover acts like solder mask, part names are engraved right into it, and the finished board looks far more like a real PCB. You still get the easy part of a raised board: the tape goes onto raised lines (or separate strips) on the bench, where it's simple to press down and trim.
@@ -64,6 +78,9 @@ Open the **Releases** page and grab the file for your device:
 - **Raised + cover piece**: a base plus a cover that leaves the copper recessed below the surface.
 - **Double-sided (two pieces)**: tape on both faces, each piece the other's cover.
 - **Double-sided (strips)**: tape on both faces that can cross, with each run printed as its own strip between two covers.
+- **Double-sided (inlay strips)**: one board with channels on both faces; the taped strips press in from outside, and tape can cross.
+- **Edge wraps** on all three double-sided designs: tape that goes from one face round the board edge to the other, in a groove with rounded corners.
+- **Split for printing**: seams with dovetail tabs (or straight edges) so a big board prints in pieces, placed automatically for your printer.
 - Covers snap on with round pegs (and edge clips on the single cover), no glue. Part names and your own text are engraved into the cover.
 
 **Drawing the board**
@@ -188,14 +205,27 @@ Each pin may appear on only one connection line; to join more things to the same
 | `res` | Two legs 10.16 mm apart — resistor, diode | 2 |
 | `led` | LED, 2.54 mm legs (pin 1 is +, pin 2 is −) | 2 |
 | `leg254` `leg508` `leg762` | Two legs 2.54, 5.08 or 7.62 mm apart, such as capacitors | 2 |
-| `smd1206` `smd0805` | Surface-mount resistor or capacitor pads, no holes | 2 |
-| `sot23` `soic8` | Surface-mount transistor and 8-pin chip | 3 or 8 |
+| `smd1206` `smd0805` | Surface-mount resistor or capacitor pads, no holes (1206 is easy, 0805 is fiddly; see [SMD parts](#smd-parts-what-size-works)) | 2 |
+| `sot23` `soic8` | Surface-mount transistor and 8-pin chip (**too small to tape reliably**; see [SMD parts](#smd-parts-what-size-works)) | 3 or 8 |
 | `h2` `h3` `h4` `h6` `h8` | A single row of 2.54 mm pins — battery connectors, switches, buttons, sensors | 2–8 |
 | `dip8` `dip14` `dip16` | DIP chips, rows 7.62 mm apart | 8, 14 or 16 |
 | `jmp508` … `jmp2540` | Jumper wire, 5.08 to 25.4 mm (both ends count as joined) | 2 |
 | `esp32` `enc` `tp4056` | ESP32 board, rotary encoder, TP4056 charger module | — |
 
 Parts that don't match one of these can still be used: pick the type with the same pin count and spacing, use several `pad` parts, or import a KiCad footprint.
+
+### SMD parts: what size works
+
+A surface-mount part has no holes: its pads are just squares of copper tape that you solder the part onto, and the printer only makes the raised pad (or the slot) under each square. That is fine for big pads and gets hard quickly as they shrink, because both the plastic between pads and the strips of tape you cut have to be that small.
+
+| Size | Examples | On a Tape Board |
+| --- | --- | --- |
+| About 2 mm pads and up | Kailh hot-swap sockets (`mxhs`), the flat 1N4148 diode (`dioflat`) | **Works well.** This is what SMD support is mainly for. |
+| 1206 (about 1.6 × 1.8 mm pads, about 1 mm gap) | `smd1206` resistors and capacitors | **Easy** with 1 mm tape and a 0.4 mm nozzle. |
+| 0805 (about 1.2 mm pads, smaller gap) | `smd0805` | **Possible but fiddly:** it prints, but the tape has to be cut and laid with care. |
+| 0.95 to 1.27 mm pin spacing | `sot23` transistors, `soic8` chips, most fine-pitch KiCad footprints | **Too small to rely on.** The plastic between pads is one or two nozzle widths and the tape strips would be about 0.5 mm wide. You can try it with a lot of patience, but don't build a board around it: use the through-hole version of the part (TO-92, DIP-8) or a breakout board instead. |
+
+The same goes for imported KiCad footprints, which are often surface-mount: check the pad size and spacing before you use one.
 
 The **Load an example** menu has ready-made boards to read through.
 
@@ -206,16 +236,18 @@ The **Load an example** menu has ready-made boards to read through.
 | Setting | What it controls |
 | --- | --- |
 | Plate thickness | Thickness of the printed base |
-| Traces | **Raised** lines for tape to sit on, **Lowered** grooves, **Double-sided (two pieces)** (two pieces that are each other's cover, with tape on both faces; tape cannot cross), **Double-sided (strips)** (tape on both faces and it can cross: each tape run is a printed strip held between a bottom cover and a top cover; in both, draw each side with the Top/Bottom switch while the other side shows as a ghost), or **Raised + cover piece** (a base with raised lines plus a cover that drops over the taped traces so they sit below the surface) |
+| Traces | **Raised** lines for tape to sit on, **Lowered** grooves, **Double-sided (two pieces)** (two pieces that are each other's cover, with tape on both faces; tape cannot cross), **Double-sided (strips)** (tape on both faces and it can cross: each tape run is a printed strip held between a bottom cover and a top cover), **Double-sided (inlay strips)** (one board with channels on both faces that the taped strips press into from outside; tape can cross; in both, draw each side with the Top/Bottom switch while the other side shows as a ghost), or **Raised + cover piece** (a base with raised lines plus a cover that drops over the taped traces so they sit below the surface) |
 | Cover recess / Cover clearance / Min cover strip | Cover designs (Raised + cover piece and both Double-sided modes): how far the copper sits below the cover top, the gap left around traces and pads so it fits, and the thinnest strip of cover allowed between openings (narrower strips are cut away so nothing is too thin to print) |
 | Snap pegs / Snap clips on the edge | Hold the cover (or the other double-sided piece) on without glue. **Round pegs** printed on the base push into round holes through the cover and hold it by a snug fit (**Peg fit**; place them yourself with the **Peg** tool or let the app choose); clips on straight stretches of edge click over the cover (**Clip catch**, cover piece only). Placed automatically in clear spots |
-| Pegs for the strips | Double-sided (strips) only: small ears on each strip with a hole that a peg on the other cover goes through, so the strips stay put during assembly. Untick for plain strips |
+| Pegs for the strips | Double-sided (strips) only: small ears on each strip with a hole that a peg rising from the strip's own cover goes through, so the strips stay put during assembly. Untick for plain strips |
+| Pegs under the strips | Double-sided (inlay strips) only: small pegs on the back of each strip that push into holes in its channel. Untick for plain strips |
 | Trace height | How far the lines rise or sink |
 | Pin hole ⌀ | Size of the through-holes for component legs |
 | Larger solder pads | Optional bigger pads, with their own diameter |
 | Hole compensation | Added to every hole in the STL, because printers make holes slightly small. 0.2 mm suits most printers. |
 | Text size | Size of engraved labels |
 | Corner radius | Rounding on a rectangular board |
+| Printer bed | Optional: the largest board your printer can print. Check design warns when the board or the strips file is bigger; it never blocks exporting |
 
 **Export shape** controls the outline of the plate: the whole board, a rectangle around the design, or **Cut away unused** to save plastic. A custom outline always exports as drawn.
 
@@ -228,9 +260,10 @@ Very thin tape lines are hard to print. Use at least 0.8 mm for a 0.4 mm nozzle.
 - **Export STL** — the printable plate (Raised and Lowered).
 - **Export base STL / Export cover STL** — the two parts of **Raised + cover piece**.
 - **Export top piece STL / Export bottom piece STL** — the two parts of **Double-sided (two pieces)**; the bottom piece is mirrored so it prints traces up.
-- **Export bottom cover STL / Export top cover STL / Export strips STL** — the parts of **Double-sided (strips)**; all strips are in one file, top strips on the left and bottom strips (turned over) on the right, so every strip prints copper side up.
+- **Export board STL / Export strips STL** — the parts of **Double-sided (inlay strips)**; strips print copper side down.
+- **Export bottom cover STL / Export middle plate STL / Export top cover STL / Export strips STL** — the parts of **Double-sided (strips)**; all strips are in one file, top strips on the left and bottom strips (turned over) on the right, so every strip prints copper side up.
 - **Download SVG template (1:1)** — a full-size drawing to print on paper and check fit, or cut tape against.
-- **Save design / Open design** — a `.json` file holding the board, its connections, imported footprints and your schematic drawing.
+- **Save design / Open design** — a `.json` file holding the board, its connections, imported footprints, your schematic drawing and your settings (Traces mode, Plate thickness, Trace height, cover, peg and hole settings, tape width, grid and the rest), so a design opens ready to export the same way. The printer bed size is kept in your browser instead, since it belongs to your printer.
 
 ---
 
@@ -243,6 +276,33 @@ Very thin tape lines are hard to print. Use at least 0.8 mm for a 0.4 mm nozzle.
 ---
 
 ## Changelog
+
+### 1.0.3
+
+This release is about **big boards and clean files**, plus a fourth double-sided design. It came out of building a 243 × 115 mm double-sided keyboard board: large boards now export without crashing, the files are a fraction of the size, every exported part is a clean, closed mesh, SMD parts can go on the bottom face, a board too big for the printer can be split into pieces, and tape can wrap round the board edge from one side to the other.
+
+**Added**
+
+- **Easy mode** (by R. Heller). An **Easy mode** button in the top bar switches to a simpler layout for new users: only the Tape, Part, Move, Rotate and Erase tools, a **Start here** panel with **Draw schematic** and **Try an example (LED + resistor)**, the board size and thickness, and Check design, 3D preview and Export. A new empty board shows a starter card, and on a phone the side panels become two tabs under the board (**Parts & board** and **Check & export**). Every other setting keeps its value while hidden, **Full layout** brings everything back, and the app remembers which layout you use.
+- **Light theme** (by R. Heller). The app now opens in light colours, including the board view, schematic editor and 3D preview. The ☾ / ☀ button at the top right switches to the original dark colours, remembered in this browser.
+- **Edge wraps.** On any double-sided board, a top run and a bottom run that end at the same point on the board edge are joined by one piece of tape that goes round the edge. The board is cut back 0.5 mm in a groove as wide as the tape, so the copper sits just inside the edge, and the corners the tape folds over are rounded (up to 1 mm). In **Double-sided (strips)** and **(inlay strips)** both strips stop at the groove with a rounded outer corner, and the covers, middle plate or board are cut back to it. In **Double-sided (two pieces)** the lower piece is solid through the board where the tape goes round, rounded top and bottom, with the upper piece open over it. Tape snaps onto the right and bottom board edges while you draw, a small half-copper, half-blue tab marks each wrap, a wrap counts as a connection in Check design, and Check design flags a wrap that does not meet the edge square on or is too close to a corner. Fitting the board to the used area never moves an edge that has a wrap on it.
+- **Split for printing** (by R. Heller). A board bigger than the printer is cut into pieces: **Auto-split to fit printer** places the fewest seams for the chosen printer, weaving between parts and crossing tape straight over, or add seams by hand. **Dovetail tabs** lock the pieces together (or **Straight edge** for a split keyboard), with **Joint gap** and **Seam clearance** settings. Every Export saves a zip of numbered pieces, including the strips, and Check design flags parts split across a seam and pieces still too big for the bed.
+- **Settings are saved with the design.** Save design now stores the Traces mode, Plate thickness, Trace height, cover recess and clearance, pegs and clips, holes and pads, labels, tape width, grid, margin, corner radius, Export shape and design-check limits, and Open design puts them all back. Older design files still open and keep your current settings.
+- **Finished size in the Design summary**: X × Y × Z in mm, matching what will be exported. X and Y follow the Export shape (or a drawn outline), and Z is the height of the assembled board for the chosen Traces mode, with a short breakdown (for example, covers 1.5 each + middle plate 1; strips 1.2).
+- **Double-sided (inlay strips).** The strips design turned inside out: one board in the middle with a channel on each face for every tape run, and the taped strips press into the channels from outside, so the copper sits **Cover recess** below the board's faces. Top and bottom tape can cross, and there are only two files: **Export board STL** and **Export strips STL**. Strips print copper side down so the tape goes on their smooth face, and small pegs on their backs push into holes in the channel floors to hold them until the parts are soldered (**Pegs under the strips** turns them off). Needs a plate about 3 mm thick, which the mode sets for you; the design check flags a plate that is too thin and runs too close for a wall between their channels.
+
+**Changed**
+
+- **About half the triangles on every board.** A wall is now only split at heights where another wall meets it, instead of at every height used anywhere on the board. On the 243 × 115 mm keyboard board the files are 15 to 50% smaller again in every mode (the strips top cover from 414 to 249 thousand triangles), and still clean closed meshes.
+- **Double-sided (strips) has a middle plate, and Trace height sets the strip thickness**, like Raised + cover. The board is now three printed pieces plus the strips: a bottom cover, a solid middle plate (**Plate thickness**) and a top cover, each cover being one strip (**Trace height**) plus **Cover recess** thick. Before, the strips were always Plate thickness minus Cover recess and the covers met in the middle, so a 1 mm plate with 1.2 mm strips was impossible; now it gives a 4 mm board. When all the tape is on one side, that side's cover is the only cover and the plate is the other face of the board, so it is just two pieces (2.5 mm with the same settings), like Raised + cover. Where top and bottom tape cross, the middle plate sits between the strips. Each strip's ear pegs now rise from its own cover, so you can drop the strips into both covers before putting the board together. New **Export middle plate STL** button (**Export plate STL** when the tape is all on one side; the cover buttons only appear for sides that have tape).
+- **No maximum board size.** Width and Height were limited to 200 mm; now only the 15 mm minimum is kept. An optional **Printer bed** size (in the Board section, remembered in this browser) makes Check design warn when the board, or the strips file in strips mode, is bigger than your printer. It never stops you exporting.
+- **Much smaller STL files on large boards.** Flat faces and walls are now joined into large pieces instead of being cut wherever any other feature lines up, and small holes, pads and text use fewer sides on their round parts (still well under 0.05 mm from a true circle). On a 243 × 115 mm keyboard test board in strips mode, the top cover went from 6.7 million triangles (318 MB) to 249 thousand (12 MB), the bottom cover from 1.75 million (83 MB) to 82 thousand (4.1 MB) and the strips from 1.1 million (55 MB) to 94 thousand (4.7 MB).
+
+**Fixed**
+
+- **Exporting a cover crashed the app on large double-sided boards** with **Min cover strip** on, and **Check design** crashed the same way with Snap pegs on. Each filled gap between two openings was built from a tiny piece every 0.2 mm, so long runs close together made millions of pieces. Each stretch is now one shape.
+- **Exported STLs are now clean manifold meshes.** Points are snapped to one 0.001 mm grid before anything is built, faces are triangulated so that every corner along their edges is used, and a triangle with a repeated corner is dropped. Welded at 0.001 mm, every edge is shared by exactly two triangles, with no zero-area triangles or near-duplicate points; before, slicers had to repair small seams (T-junctions patched with zero-area triangles) and a few edges shared by three or four triangles where engraved letters touched at a single corner. Each export now checks itself the same way, logs the result, and shows a message if anything is wrong.
+- **SMD pads counted as being on both faces** in the double-sided modes, so top tape passing near a bottom SMD pad (a hot-swap socket, say) was reported as a short and the pad blocked that face. An SMD part now sits on the top face, or on the bottom face when it is flipped (**F**); its pads only connect to tape on their own face.
 
 ### 1.0.2
 
